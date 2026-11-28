@@ -1,0 +1,158 @@
+{
+  "version": 2,
+  "note": "锚点为归一化坐标(0~1)，frontend 用相似变换把 eye_a/eye_b 对齐到检测到的双眼",
+  "items": {
+    "neutral": {
+      "file": "neutral.png",
+      "zh": "平静",
+      "width": 1024,
+      "height": 954,
+      "anchor": {
+        "eye_a": [
+          0.3291,
+          0.69115
+        ],
+        "eye_b": [
+          0.68608,
+          0.69564
+        ]
+      },
+      "interocular": 0.357,
+      "scale": 1.85,
+      "dy": 0.5
+    },
+    "happiness": {
+      "file": "happiness.png",
+      "zh": "开心",
+      "width": 1024,
+      "height": 988,
+      "anchor": {
+        "eye_a": [
+          0.2998,
+          0.64694
+        ],
+        "eye_b": [
+          0.7244,
+          0.64954
+        ]
+      },
+      "interocular": 0.42461,
+      "scale": 2.017,
+      "dy": 0.5
+    },
+    "surprise": {
+      "file": "surprise.png",
+      "zh": "惊讶",
+      "width": 1024,
+      "height": 865,
+      "anchor": {
+        "eye_a": [
+          0.38453,
+          0.67395
+        ],
+        "eye_b": [
+          0.651,
+          0.69408
+        ]
+      },
+      "interocular": 0.26701,
+      "scale": 1.6,
+      "dy": 0.5
+    },
+    "sadness": {
+      "file": "sadness.png",
+      "zh": "难过",
+      "width": 759,
+      "height": 681,
+      "anchor": {
+        "eye_a": [
+          0.372,
+          0.68538
+        ],
+        "eye_b": [
+          0.6953,
+          0.72328
+        ]
+      },
+      "interocular": 0.32508,
+      "scale": 1.765,
+      "dy": 0.5
+    },
+    "anger": {
+      "file": "anger.png",
+      "zh": "生气",
+      "width": 1024,
+      "height": 795,
+      "anchor": {
+        "eye_a": [
+          0.3046,
+          0.57903
+        ],
+        "eye_b": [
+          0.6991,
+          0.58021
+        ]
+      },
+      "interocular": 0.3945,
+      "scale": 1.944,
+      "dy": 0.5
+    },
+    "disgust": {
+      "file": "disgust.png",
+      "zh": "厌恶",
+      "width": 1024,
+      "height": 984,
+      "anchor": {
+        "eye_a": [
+          0.3345,
+          0.6809
+        ],
+        "eye_b": [
+          0.7175,
+          0.68194
+        ]
+      },
+      "interocular": 0.383,
+      "scale": 1.916,
+      "dy": 0.5
+    },
+    "fear": {
+      "file": "fear.png",
+      "zh": "害怕",
+      "width": 1024,
+      "height": 758,
+      "anchor": {
+        "eye_a": [
+          0.2243,
+          0.65963
+        ],
+        "eye_b": [
+          0.535,
+          0.6153
+        ]
+      },
+      "interocular": 0.31243,
+      "scale": 1.73,
+      "dy": 0.5
+    },
+    "contempt": {
+      "file": "contempt.png",
+      "zh": "轻蔑",
+      "width": 1024,
+      "height": 797,
+      "anchor": {
+        "eye_a": [
+          0.31643,
+          0.72911
+        ],
+        "eye_b": [
+          0.59171,
+          0.69067
+        ]
+      },
+      "interocular": 0.2769,
+      "scale": 1.629,
+      "dy": 0.5
+    }
+  }
+}

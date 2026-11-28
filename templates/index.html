@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>塔菲透镜 · 情绪识别与头套</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='42' fill='%23FF7FA8'/><circle cx='36' cy='44' r='7' fill='%23120F12'/><circle cx='64' cy='44' r='7' fill='%23120F12'/><path d='M34 62q16 14 32 0' stroke='%23120F12' stroke-width='6' fill='none' stroke-linecap='round'/></svg>" />
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="glow glow-a" aria-hidden="true"></div>
+<div class="glow glow-b" aria-hidden="true"></div>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <circle cx="16" cy="16" r="13" stroke="currentColor" stroke-width="1.6" opacity=".55"/>
+          <circle cx="11.5" cy="14" r="2.6" fill="currentColor"/>
+          <circle cx="20.5" cy="14" r="2.6" fill="currentColor"/>
+          <path d="M10.5 20.5c2.8 3.2 8.2 3.2 11 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <div class="brand-text">
+        <h1>塔菲透镜</h1>
+        <p>情绪识别 · 实时头套</p>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="status" id="status" data-state="loading">
+        <i></i><span id="statusText">正在加载模型</span>
+      </div>
+      <button class="ghost-btn cloud-btn" id="btnCloud" type="button" title="云端情绪档案">
+        <span class="cloud-dot" id="cloudDot"></span>云端
+      </button>
+      <button class="ghost-btn" id="btnHelp" type="button">说明</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- ================= 舞台 ================= -->
+    <section class="stage-col">
+      <div class="stage" id="stage" data-mode="photo">
+        <div class="stage-bg" id="stageBg"></div>
+        <video id="video" playsinline muted autoplay></video>
+        <img id="photoImg" alt="" />
+        <canvas id="overlay"></canvas>
+
+        <div class="stage-empty" id="stageEmpty">
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="上传照片">
+            <div class="dz-frame">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+                <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/>
+                <path d="M4 15v3.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V15"/>
+              </svg>
+            </div>
+            <h3>把照片拖进来</h3>
+            <p>或点击选择 · JPG / PNG / WEBP</p>
+            <span class="dz-note">自动识别所有人脸并戴上头套</span>
+            <input type="file" id="fileInput" accept="image/*" hidden />
+          </div>
+        </div>
+
+        <div class="stage-hud" id="hud">
+          <span class="chip" id="chipFps">-- FPS</span>
+          <span class="chip" id="chipLatency">-- ms</span>
+          <span class="chip" id="chipFaces">0 张脸</span>
+        </div>
+
+        <div class="stage-tag" id="stageTag" hidden></div>
+      </div>
+
+      <div class="toolbar">
+        <div class="seg" role="tablist">
+          <button class="seg-btn is-on" data-mode="photo" role="tab" type="button">照片</button>
+          <button class="seg-btn" data-mode="camera" role="tab" type="button">摄像头</button>
+        </div>
+
+        <div class="toolbar-right">
+          <label class="switch" title="给识别到的人脸戴上头套">
+            <input type="checkbox" id="maskToggle" checked />
+            <span class="switch-track"><span class="switch-dot"></span></span>
+            <span class="switch-label">头套</span>
+          </label>
+
+          <label class="switch" title="显示人脸检测框">
+            <input type="checkbox" id="boxToggle" />
+            <span class="switch-track"><span class="switch-dot"></span></span>
+            <span class="switch-label">检测框</span>
+          </label>
+
+          <button class="ghost-btn" id="btnTune" type="button">微调</button>
+
+          <button class="primary-btn" id="btnCamStart" type="button" hidden>开启摄像头</button>
+          <button class="ghost-btn" id="btnCamStop" type="button" hidden>关闭</button>
+          <button class="ghost-btn" id="btnSnap" type="button" hidden>拍一张</button>
+          <button class="ghost-btn" id="btnDownload" type="button" hidden>保存图片</button>
+          <button class="ghost-btn" id="btnReset" type="button" hidden>换一张</button>
+        </div>
+
+        <div class="tune-panel" id="tunePanel" hidden>
+          <div class="tune-row">
+            <span>头套大小</span>
+            <input type="range" id="rngScale" min="0.6" max="1.7" step="0.02" value="1" />
+            <output id="outScale">1.00×</output>
+          </div>
+          <div class="tune-row">
+            <span>上下位置</span>
+            <input type="range" id="rngDy" min="-0.4" max="1.2" step="0.01" value="0.5" />
+            <output id="outDy">0.50</output>
+          </div>
+          <div class="tune-foot">
+            <button class="ghost-btn sm" id="btnTuneReset" type="button">恢复默认</button>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="tray">
+        <div class="tray-head">
+          <h3>头套</h3>
+          <span id="maskHint">跟随情绪</span>
+        </div>
+        <div class="mask-grid" id="maskGrid"></div>
+      </div>
+
+    </section>
+
+    <!-- ================= 结果面板 ================= -->
+    <aside class="inspector">
+      <div class="ins-head">
+        <h2>识别结果</h2>
+        <span class="meta" id="resultMeta">等待输入</span>
+      </div>
+
+      <div class="ins-empty" id="insEmpty">
+        <div class="ins-empty-art" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <p id="insEmptyText">上传一张照片，或者打开摄像头</p>
+      </div>
+
+      <div class="ins-body" id="insBody" hidden>
+        <div class="hero" id="hero">
+          <div class="hero-top">
+            <span class="hero-label" id="heroLabel">平静</span>
+            <span class="hero-pct"><b id="heroPct">0</b><i>%</i></span>
+          </div>
+          <p class="hero-desc" id="heroDesc">情绪平稳，面部肌肉放松</p>
+          <div class="hero-rail"><div class="hero-fill" id="heroFill"></div></div>
+          <div class="hero-foot">
+            <span id="heroBackend">—</span>
+            <span class="hero-pose" id="heroPose">yaw 0° · pitch 0°</span>
+          </div>
+        </div>
+
+        <div class="face-row" id="faceRow" hidden></div>
+
+        <div class="block">
+          <div class="block-head"><h3>情绪分布</h3><span>8 类</span></div>
+          <div class="bars" id="bars"></div>
+        </div>
+
+        <div class="block pose-block">
+          <div class="block-head"><h3>头部姿态</h3><span id="poseHint">正面</span></div>
+          <div class="pose-row">
+            <div class="pose-gauge">
+              <span class="ring r1"></span>
+              <span class="ring r2"></span>
+              <span class="axis ax"></span>
+              <span class="axis ay"></span>
+              <span class="pose-dot" id="poseDot"></span>
+            </div>
+            <div class="pose-read">
+              <div><i>偏航</i><b id="poseYaw">0°</b></div>
+              <div><i>俯仰</i><b id="posePitch">0°</b></div>
+              <div><i>翻滚</i><b id="poseRoll">0°</b></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats" id="stats"></div>
+      </div>
+
+      <div class="error-box" id="errorBox" hidden></div>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    <span>HSEmotion · EfficientNet-B0 / AffectNet</span>
+    <span>MediaPipe 478 关键点</span>
+    <span>推理在本地完成 · 仅情绪数值上云</span>
+  </footer>
+</div>
+
+<!-- ================= 云端情绪档案 ================= -->
+<div class="cloud-sheet" id="cloudSheet" hidden>
+  <div class="cloud-card" role="dialog" aria-modal="true" aria-labelledby="cloudTitle">
+    <header class="cloud-head">
+      <div>
+        <span class="cloud-kicker">CLOUD · ANONYMOUS</span>
+        <h2 id="cloudTitle">云端情绪档案</h2>
+      </div>
+      <button class="cloud-close" id="btnCloseCloud" type="button" aria-label="关闭">×</button>
+    </header>
+
+    <div class="cloud-body">
+      <div class="cloud-stats">
+        <div class="cloud-stat"><i>累计记录</i><b id="csTotal">—</b></div>
+        <div class="cloud-stat"><i>今日新增</i><b id="csToday">—</b></div>
+        <div class="cloud-stat"><i>最常见</i><b id="csTop">—</b></div>
+      </div>
+
+      <section class="cloud-sec">
+        <div class="cloud-sec-head"><h3>全站情绪占比</h3><span id="csWindow">—</span></div>
+        <div class="cloud-bars" id="cloudBars"></div>
+      </section>
+
+      <section class="cloud-sec">
+        <div class="cloud-sec-head"><h3>塔菲点评</h3><span id="aiHint">先识别一张脸</span></div>
+        <div class="ai-box">
+          <p id="aiOut">点下面的按钮，让塔菲用两句话点评这次识别。</p>
+          <button class="primary-btn ai-btn" id="btnAi" type="button">生成点评</button>
+        </div>
+      </section>
+
+      <section class="cloud-sec">
+        <div class="cloud-sec-head"><h3>最近记录</h3><span>全站匿名</span></div>
+        <ul class="cloud-feed" id="cloudFeed"></ul>
+      </section>
+    </div>
+
+    <footer class="cloud-foot">
+      <span id="cloudStatus">连接中…</span>
+      <span>只上传情绪数值 · 不含照片与人脸</span>
+    </footer>
+  </div>
+</div>
+
+<div class="sheet" id="helpSheet" hidden>
+  <div class="sheet-card">
+    <h2>怎么用</h2>
+    <ol>
+      <li><b>照片</b>：拖入图片，自动识别所有人脸并戴上对应情绪的头套，可保存成图。</li>
+      <li><b>摄像头</b>：授权后实时跟随头部，头套会随你的表情切换。</li>
+      <li><b>微调</b>：头套大小 / 上下位置可以单独调，刷新后恢复默认。</li>
+      <li><b>手动指定</b>：在右侧头套列表点任意一个，可以固定成那张脸。</li>
+    </ol>
+    <p class="sheet-note">识别结果仅用于娱乐演示，不作为心理或医学判断。</p>
+    <button class="primary-btn" id="btnCloseHelp" type="button">知道了</button>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='vendor/workbuddy-cloud-sdk.js') }}"></script>
+<script src="{{ url_for('static', filename='js/cloud.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

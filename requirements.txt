@@ -1,0 +1,11 @@
+opencv-python>=4.8
+numpy>=1.24
+onnxruntime>=1.15
+flask>=3.0
+pillow>=10
+
+# 478 点关键点 + 头部姿态（没有它也能跑，会退化成 5 点贴合）
+mediapipe>=0.10
+# mediapipe 在 tasks API 下仍会引用这两个包
+absl-py>=1.4
+certifi

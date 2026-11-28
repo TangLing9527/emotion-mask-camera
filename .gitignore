@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 模型权重（体积大，用 download_models.py 拉取）
+models/*.onnx
+models/*.task
+
+# 运行期 / 构建产物
+deploy/
+output/
+_work/
+*.log
+
+# 工作区内部数据（含个人笔记与应用清单）
+.workbuddy/
+.wbapp_*.genie
+
+# 编辑器与系统
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
