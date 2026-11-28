@@ -1,7 +1,7 @@
 # 塔菲透镜 · 情绪识别与实时头套
 
 摄像头/照片里的人脸 → 识别 8 类情绪 → 自动戴上对应表情的「永雏塔菲」头套。
-全程本地 CPU 推理，画面不上传。
+识别全部在本地 CPU 完成，**画面和人脸都不上传**；只有情绪数值会匿名上云，用于全站统计和 AI 点评。
 
 ![emotion](https://img.shields.io/badge/emotion-8%20classes-FF7FA8) ![model](https://img.shields.io/badge/model-HSEmotion%20B0%2FAffectNet-E9B45C) ![landmark](https://img.shields.io/badge/landmark-478%20points-6FE0B0) ![cpu](https://img.shields.io/badge/inference-CPU-94A3B8)
 
@@ -15,9 +15,12 @@
 
 ```bash
 conda activate facemood
-cd C:\Users\Fruit\Desktop\smile
-python app.py            # 浏览器访问 http://127.0.0.1:5000
+cd <项目目录>
+python download_models.py   # 首次运行：拉取模型（推理必需约 19 MB，离线抠图模型 176 MB 可选）
+python app.py               # 浏览器访问 http://127.0.0.1:5000
 ```
+
+> 模型权重不随仓库分发（体积原因），`start.bat` 会自动调用 `download_models.py`。
 
 ---
 
@@ -95,10 +98,24 @@ smile/
 ├── static/
 │   ├── css/style.css       暗场演播室主题
 │   ├── js/app.js           相似变换 / 平滑 / 绘制
+│   ├── js/cloud.js         云端记录、统计、AI 点评
+│   ├── vendor/             云服务 SDK（自托管 IIFE）
 │   └── masks/              生成好的透明底头套 + masks.json
 ├── templates/index.html
 └── tools/                  素材流水线脚本
 ```
+
+---
+
+## 云端（可选）
+
+顶栏「云端」打开情绪档案：累计记录、今日新增、全站情绪占比、最近记录，以及「塔菲点评」——调用云端大模型，根据当前这张脸的情绪、概率和姿态生成两句点评。
+
+- **存什么**：`emotion_records` 表只有情绪标签、8 类概率、头部姿态角、人脸数、来源（照片/实时）、时间。**没有照片、没有人脸特征、没有身份信息**。
+- **权限**：RLS 只放行 `SELECT` 与 `INSERT`，匿名改删会被拒（`42501`），字段还有 `CHECK` 约束兜底。
+- **本地用不了**：云端按来源域名校验，`127.0.0.1` 会被拒，页面会明确提示「云端功能请在正式网址使用」；识别和头套不受影响。
+
+积分/额度由云服务环境统一计费，AI 点评做了 3 秒最小间隔，避免连点刷额度。
 
 ---
 
