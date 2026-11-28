@@ -3,6 +3,8 @@
 摄像头/照片里的人脸 → 识别 8 类情绪 → 自动戴上对应表情的「永雏塔菲」头套。
 识别全部在本地 CPU 完成，**画面和人脸都不上传**；只有情绪数值会匿名上云，用于全站统计和 AI 点评。
 
+在线使用：https://emotion-mask-camera.app.workbuddy.host/?sharecode=6NM6D65LCS
+
 ![emotion](https://img.shields.io/badge/emotion-8%20classes-FF7FA8) ![model](https://img.shields.io/badge/model-HSEmotion%20B0%2FAffectNet-E9B45C) ![landmark](https://img.shields.io/badge/landmark-478%20points-6FE0B0) ![cpu](https://img.shields.io/badge/inference-CPU-94A3B8)
 
 ---
